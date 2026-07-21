@@ -1694,3 +1694,518 @@ body {
         padding: 1.5rem;
     }
 }
+/* ===========================================================
+   FUTURISTIC / AI UPGRADE LAYER
+   Added on top of the original theme — no existing rules
+   were removed, so all original content/behaviour is intact.
+   =========================================================== */
+
+:root {
+    --font-display: 'Orbitron', 'Segoe UI', sans-serif;
+    --font-body: 'Rajdhani', 'Segoe UI', sans-serif;
+    --neon-line: rgba(0, 229, 255, 0.55);
+    --holo-1: #00E5FF;
+    --holo-2: #FF006E;
+    --holo-3: #FFD700;
+}
+
+body {
+    font-family: var(--font-body);
+    font-size: 1.08rem;
+}
+
+.hero-title,
+.section-title,
+.nav-logo a,
+.category-title,
+.project-title,
+.card-header h3,
+.cert-card h3,
+.footer-section h3 {
+    font-family: var(--font-display);
+    letter-spacing: 0.5px;
+}
+
+.hero-title { letter-spacing: 1px; }
+
+/* ===== Animated AI Grid Backdrop ===== */
+.ai-grid {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+        linear-gradient(rgba(0, 229, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 229, 255, 0.06) 1px, transparent 1px);
+    background-size: 42px 42px;
+    -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 20%, #000 40%, transparent 90%);
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 20%, #000 40%, transparent 90%);
+    animation: gridDrift 18s linear infinite;
+    opacity: 0.7;
+}
+
+@keyframes gridDrift {
+    0% { background-position: 0 0, 0 0; }
+    100% { background-position: 42px 42px, 42px 42px; }
+}
+
+/* ===== Cursor Glow (follows pointer, desktop only) ===== */
+.cursor-glow {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 420px;
+    height: 420px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0, 229, 255, 0.10) 0%, rgba(255, 0, 110, 0.05) 40%, transparent 70%);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 1;
+    transition: opacity 0.3s ease;
+    will-change: transform;
+}
+
+@media (max-width: 768px) {
+    .cursor-glow { display: none; }
+}
+
+/* ===== Scan Line (subtle sci-fi sweep) ===== */
+.scan-line {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--neon-line), transparent);
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0.6;
+    animation: scanSweep 6s linear infinite;
+}
+
+@keyframes scanSweep {
+    0% { top: 0%; opacity: 0; }
+    5% { opacity: 0.6; }
+    95% { opacity: 0.6; }
+    100% { top: 100%; opacity: 0; }
+}
+
+/* ===== Glitch Hover on Name ===== */
+.glitch-text {
+    position: relative;
+    display: inline-block;
+}
+
+.glitch-text:hover::before,
+.glitch-text:hover::after {
+    content: attr(data-text);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    background: var(--dark-bg);
+    -webkit-background-clip: text;
+    background-clip: text;
+    overflow: hidden;
+}
+
+.glitch-text:hover::before {
+    color: var(--primary-color);
+    -webkit-text-fill-color: var(--primary-color);
+    clip-path: inset(0 0 55% 0);
+    animation: glitchShift 0.5s infinite linear alternate-reverse;
+}
+
+.glitch-text:hover::after {
+    color: var(--secondary-color);
+    -webkit-text-fill-color: var(--secondary-color);
+    clip-path: inset(55% 0 0 0);
+    animation: glitchShift 0.4s infinite linear alternate-reverse;
+}
+
+@keyframes glitchShift {
+    0% { transform: translate(0, 0); }
+    20% { transform: translate(-2px, 1px); }
+    40% { transform: translate(2px, -1px); }
+    60% { transform: translate(-1px, -1px); }
+    80% { transform: translate(1px, 1px); }
+    100% { transform: translate(0, 0); }
+}
+
+/* ===== Holographic Animated Borders for Cards ===== */
+.skill-category,
+.project-card,
+.cert-card,
+.education-card,
+.internship-card {
+    position: relative;
+    isolation: isolate;
+}
+
+.skill-category::after,
+.project-card::after,
+.cert-card::after,
+.education-card::after,
+.internship-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(120deg, var(--holo-1), var(--holo-3), var(--holo-2), var(--holo-1));
+    background-size: 300% 300%;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    animation: holoShift 6s linear infinite;
+    pointer-events: none;
+    z-index: -1;
+}
+
+.skill-category:hover::after,
+.project-card:hover::after,
+.cert-card:hover::after,
+.education-card:hover::after,
+.internship-card:hover::after {
+    opacity: 1;
+}
+
+@keyframes holoShift {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 300% 50%; }
+}
+
+.cert-card,
+.education-card,
+.internship-card {
+    border-radius: var(--radius-large);
+}
+
+/* ===== AI-styled Section Eyebrow Accent ===== */
+.section-title {
+    text-shadow: 0 0 18px rgba(0, 229, 255, 0.25);
+}
+
+/* ===== Buttons: Futuristic Sheen ===== */
+.btn-primary {
+    box-shadow: 0 0 0 1px rgba(0, 229, 255, 0.4), 0 8px 20px rgba(0, 229, 255, 0.15);
+}
+
+.btn-secondary:hover {
+    box-shadow: 0 0 20px rgba(0, 229, 255, 0.5);
+}
+
+/* ===========================================================
+   EDIT MODE — ADMIN UI
+   Lets the site owner update text, photo, and links directly
+   in the browser (no code editor needed). Content is stored
+   in this browser's localStorage, with export/import backup.
+   =========================================================== */
+
+/* Editable elements get a subtle affordance only while unlocked */
+body.edit-mode [data-edit-key] {
+    outline: 1px dashed rgba(0, 229, 255, 0.4);
+    outline-offset: 4px;
+    border-radius: 4px;
+    cursor: text;
+    transition: background 0.2s ease, outline-color 0.2s ease;
+}
+
+body.edit-mode [data-edit-key]:hover {
+    background: rgba(0, 229, 255, 0.06);
+    outline-color: rgba(0, 229, 255, 0.9);
+}
+
+body.edit-mode [data-edit-key]:focus {
+    outline: 2px solid var(--secondary-color);
+    background: rgba(255, 0, 110, 0.08);
+}
+
+body.edit-mode #proj-1-github,
+body.edit-mode #proj-2-github,
+body.edit-mode #proj-3-github {
+    cursor: pointer;
+}
+
+/* Floating Action Button to enter Edit Mode */
+.edit-fab {
+    position: fixed;
+    bottom: 30px;
+    left: 30px;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    border: none;
+    background: var(--gradient-primary);
+    color: var(--dark-bg);
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 1000;
+    box-shadow: var(--shadow-medium);
+    transition: var(--transition-fast);
+}
+
+.edit-fab:hover {
+    transform: translateY(-4px) scale(1.05);
+    box-shadow: 0 0 25px rgba(0, 229, 255, 0.6);
+}
+
+body.edit-mode .edit-fab {
+    display: none;
+}
+
+/* Modal Overlay (shared: PIN + Quick Edit) */
+.admin-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 7, 20, 0.75);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    padding: 20px;
+}
+
+.admin-modal-overlay.active {
+    display: flex;
+}
+
+.admin-modal {
+    width: 100%;
+    max-width: 380px;
+    background: var(--dark-secondary);
+    border: 1px solid rgba(0, 229, 255, 0.3);
+    border-radius: var(--radius-large);
+    padding: 2rem;
+    box-shadow: var(--shadow-large), 0 0 40px rgba(0, 229, 255, 0.15);
+}
+
+.admin-modal-wide {
+    max-width: 560px;
+}
+
+.admin-modal h3 {
+    font-family: var(--font-display);
+    color: var(--primary-color);
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.2rem;
+}
+
+.admin-modal-hint {
+    color: var(--muted-text);
+    font-size: 0.85rem;
+    margin-bottom: 1.25rem;
+}
+
+.admin-input {
+    width: 100%;
+    padding: 0.7rem 1rem;
+    border-radius: var(--radius-small);
+    border: 1px solid rgba(0, 229, 255, 0.3);
+    background: rgba(10, 14, 39, 0.6);
+    color: var(--light-text);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    margin-top: 0.35rem;
+    transition: var(--transition-fast);
+}
+
+.admin-input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 12px rgba(0, 229, 255, 0.35);
+}
+
+.admin-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.admin-form-grid label {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.85rem;
+    color: var(--muted-text);
+    font-weight: 600;
+}
+
+.admin-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+}
+
+.admin-modal-actions .btn {
+    padding: 0.6rem 1.4rem;
+    font-size: 0.9rem;
+}
+
+.admin-error {
+    color: var(--secondary-color);
+    font-size: 0.85rem;
+    min-height: 1.2em;
+    margin: 0.5rem 0 0;
+}
+
+/* Edit Toolbar */
+.edit-toolbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    display: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.7rem 1rem;
+    background: rgba(10, 14, 39, 0.97);
+    border-bottom: 1px solid rgba(0, 229, 255, 0.35);
+    box-shadow: 0 5px 25px rgba(0, 229, 255, 0.15);
+    z-index: 1500;
+}
+
+body.edit-mode .edit-toolbar {
+    display: flex;
+}
+
+.edit-toolbar-label {
+    font-family: var(--font-display);
+    color: var(--primary-color);
+    font-weight: 700;
+    margin-right: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.95rem;
+}
+
+.toolbar-btn {
+    background: rgba(0, 229, 255, 0.08);
+    border: 1px solid rgba(0, 229, 255, 0.35);
+    color: var(--light-text);
+    padding: 0.5rem 0.9rem;
+    border-radius: var(--radius-small);
+    font-size: 0.85rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: var(--transition-fast);
+    font-family: var(--font-body);
+    font-weight: 600;
+}
+
+.toolbar-btn:hover {
+    background: rgba(0, 229, 255, 0.2);
+    border-color: var(--primary-color);
+    transform: translateY(-2px);
+}
+
+.toolbar-btn.danger {
+    border-color: rgba(255, 0, 110, 0.4);
+    color: #ff8fbd;
+}
+
+.toolbar-btn.danger:hover {
+    background: rgba(255, 0, 110, 0.15);
+    border-color: var(--secondary-color);
+}
+
+/* Push page content down slightly when toolbar is visible */
+body.edit-mode .hero {
+    padding-top: 90px;
+}
+
+/* Profile Image Edit Overlay */
+#profileImageWrap {
+    position: relative;
+    display: inline-block;
+}
+
+.image-edit-overlay {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: rgba(10, 14, 39, 0.75);
+    color: var(--primary-color);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+}
+
+.image-edit-overlay i {
+    font-size: 1.6rem;
+}
+
+body.edit-mode .image-edit-overlay {
+    display: flex;
+}
+
+body.edit-mode #profileImageWrap:hover .image-edit-overlay {
+    background: rgba(10, 14, 39, 0.55);
+}
+
+/* Toast Notification */
+.edit-toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--gradient-primary);
+    color: var(--dark-bg);
+    padding: 0.8rem 1.6rem;
+    border-radius: var(--radius-medium);
+    font-weight: 700;
+    box-shadow: var(--shadow-large);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s ease;
+    z-index: 3000;
+}
+
+.edit-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+/* Responsive tweaks for admin UI */
+@media (max-width: 600px) {
+    .admin-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .edit-toolbar {
+        justify-content: center;
+    }
+
+    .edit-toolbar-label {
+        width: 100%;
+        justify-content: center;
+        margin: 0 0 0.4rem;
+    }
+
+    .edit-fab {
+        bottom: 20px;
+        left: 20px;
+        width: 48px;
+        height: 48px;
+    }
+}
