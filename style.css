@@ -1854,7 +1854,7 @@ body {
     padding: 1px;
     background: linear-gradient(120deg, var(--holo-1), var(--holo-3), var(--holo-2), var(--holo-1));
     background-size: 300% 300%;
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
     opacity: 0;
