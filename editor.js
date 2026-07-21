@@ -3,18 +3,27 @@
    -----------------------------------------------------------
    Lets you update your own text, photo, and contact/social
    links directly on the live site - no code editor needed.
+   Also lets you ADD brand new skills, projects, education
+   entries, internships, and certifications (e.g. when you
+   learn something new), each with an optional icon/color pick
+   so they can match your own taste while defaulting to the
+   site's existing look if you skip picking. Delete anything
+   you added later with the small x on its corner.
 
    - Click the pencil button (bottom-left) and enter the PIN
      to unlock editing.
    - Click any highlighted text to change it - it autosaves to
      this browser's storage as you type.
    - Use "Identity & Links" to update your name, email, phone,
-     location, GitHub/LinkedIn URLs, and resume link in one go
-     (updates every place they appear on the page).
+     location, GitHub/LinkedIn URLs, and resume link in one go.
+   - Dashed "+ Add ..." buttons appear at the bottom of Skills,
+     Projects, Education, Internship, and Certifications while
+     in edit mode - click one, optionally pick an icon/color,
+     then click "Add Item". Click its text to fill it in.
    - Use "Export Backup" / "Import Backup" to move your saved
      edits between browsers/devices, or keep a copy safe.
-   - "Reset All" wipes saved edits and restores the original
-     content that shipped in this file.
+   - "Reset All" wipes saved edits/added items and restores the
+     original content that shipped in this file.
 
    Change EDIT_PIN below to whatever you like.
    =========================================================== */
@@ -25,19 +34,77 @@
     const EDIT_PIN = '2026';
     const STORAGE_KEY = 'tvPortfolioDataV1';
 
-    // Keys that represent a LINK (href) rather than visible text.
-    const LINK_KEYS = ['proj-1-github', 'proj-2-github', 'proj-3-github'];
-
     const $ = (sel) => document.querySelector(sel);
     const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+    // A data-edit-key ending in "-github" is a LINK field (edit its href
+    // via a prompt) rather than a text field (edit its innerHTML directly).
+    const isLinkKey = (key) => typeof key === 'string' && key.endsWith('-github');
+
+    function genId(prefix) {
+        return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    }
+
+    // ===================================================
+    // ICON / COLOR PICKER OPTIONS
+    // "Auto" (null) always means: match the existing default
+    // design exactly, with no inline overrides at all.
+    // ===================================================
+    const PICKER_CONFIG = {
+        skill: {
+            icons: ['fa-code', 'fa-database', 'fa-terminal', 'fa-server', 'fa-cloud', 'fa-mobile-screen', 'fa-robot'],
+            allowColor: true
+        },
+        project: {
+            icons: ['fa-code', 'fa-laptop-code', 'fa-robot', 'fa-brain', 'fa-database', 'fa-mobile-screen',
+                    'fa-globe', 'fa-shopping-cart', 'fa-camera', 'fa-gamepad', 'fa-chart-line', 'fa-cloud'],
+            allowColor: true
+        },
+        education: {
+            icons: ['fa-graduation-cap', 'fa-school', 'fa-book', 'fa-university', 'fa-flask', 'fa-laptop-code'],
+            allowColor: true
+        },
+        internship: {
+            icons: ['fa-briefcase', 'fa-building', 'fa-laptop-code', 'fa-users', 'fa-chart-line', 'fa-handshake'],
+            allowColor: true
+        },
+        certification: {
+            icons: ['fa-award', 'fa-trophy', 'fa-certificate', 'fa-medal', 'fa-graduation-cap', 'fa-star',
+                    'fa-shield-halved', 'fa-rocket', 'fa-brain', 'fa-robot'],
+            allowColor: true
+        }
+    };
+
+    const COLOR_OPTIONS = [
+        { name: 'Cyan', value: '0,229,255' },
+        { name: 'Magenta', value: '255,0,110' },
+        { name: 'Gold', value: '255,215,0' },
+        { name: 'Purple', value: '138,43,226' },
+        { name: 'Orange', value: '255,165,0' },
+        { name: 'Teal', value: '0,255,178' }
+    ];
+
+    function defaultData() {
+        return {
+            textFields: {},
+            linkFields: {},
+            identity: {},
+            profileImage: null,
+            customCards: { skill: [], project: [], education: [], internship: [], certification: [] }
+        };
+    }
 
     function loadData() {
         try {
             const raw = localStorage.getItem(STORAGE_KEY);
-            return raw ? JSON.parse(raw) : { textFields: {}, linkFields: {}, identity: {}, profileImage: null };
+            if (!raw) return defaultData();
+            const parsed = JSON.parse(raw);
+            const merged = Object.assign(defaultData(), parsed);
+            merged.customCards = Object.assign(defaultData().customCards, parsed.customCards || {});
+            return merged;
         } catch (e) {
             console.warn('Could not read saved portfolio data:', e);
-            return { textFields: {}, linkFields: {}, identity: {}, profileImage: null };
+            return defaultData();
         }
     }
 
@@ -52,22 +119,143 @@
     }
 
     let data = loadData();
-    data.textFields = data.textFields || {};
-    data.linkFields = data.linkFields || {};
-    data.identity = data.identity || {};
 
     // ===== Apply saved subtitle to the typing effect BEFORE it types =====
-    // (script.js defines `textArray` and `typingText` at top level; since
-    // this file loads after script.js in the same document, they are
-    // reachable here even though they're declared with const/let.)
     if (data.identity.subtitle && typeof textArray !== 'undefined') {
         textArray[0] = data.identity.subtitle;
     }
 
+    // ===================================================
+    // BUILDERS — create the DOM for a brand-new custom card
+    // options = { icon: 'fa-xxx' | null, color: 'r,g,b' | null }
+    // Leaving icon/color null renders EXACTLY like the site's
+    // existing default design for that section.
+    // ===================================================
+    function buildCard(type, id, options) {
+        options = options || {};
+        const icon = options.icon || null;
+        const color = options.color || null;
+        const wrap = document.createElement('div');
+
+        if (type === 'skill') {
+            wrap.className = 'skill-item simple custom-item-wrap';
+            const iconHtml = icon
+                ? '<i class="fas ' + icon + '" style="margin-right:6px;' + (color ? 'color:rgb(' + color + ');' : '') + '"></i>'
+                : '';
+            wrap.innerHTML =
+                iconHtml +
+                '<span data-edit-key="' + id + '-text">New Skill</span>' +
+                '<button class="delete-item-btn" type="button" title="Remove">&times;</button>';
+        } else if (type === 'project') {
+            const useIcon = icon || 'fa-code';
+            const imgStyle = color
+                ? ' style="background: linear-gradient(135deg, rgba(' + color + ',0.35) 0%, rgba(' + color + ',0.15) 100%);"'
+                : '';
+            const iconStyle = color
+                ? ' style="color: rgb(' + color + '); text-shadow: 0 0 20px rgba(' + color + ',0.5);"'
+                : '';
+            wrap.className = 'project-card custom-item-wrap';
+            wrap.setAttribute('data-tags', 'html,css,javascript,python,django');
+            wrap.innerHTML =
+                '<button class="delete-item-btn" type="button" title="Remove">&times;</button>' +
+                '<div class="project-image project-custom"' + imgStyle + '>' +
+                    '<div class="project-graphic">' +
+                        '<i class="fas ' + useIcon + '"' + iconStyle + '></i>' +
+                        '<span class="graphic-text">New Project</span>' +
+                    '</div>' +
+                    '<div class="project-overlay">' +
+                        '<a href="#" class="project-btn" target="_blank" data-edit-key="' + id + '-github">' +
+                            '<i class="fab fa-github"></i> GitHub' +
+                        '</a>' +
+                    '</div>' +
+                '</div>' +
+                '<div class="project-content">' +
+                    '<h3 class="project-title" data-edit-key="' + id + '-title">New Project</h3>' +
+                    '<p class="project-description" data-edit-key="' + id + '-desc">Click here to add a short description...</p>' +
+                '</div>';
+        } else if (type === 'education') {
+            const markerStyle = color ? ' style="background:rgb(' + color + ');"' : '';
+            const markerClass = icon ? 'timeline-marker has-icon' : 'timeline-marker';
+            const markerInner = icon ? '<i class="fas ' + icon + '"></i>' : '';
+            wrap.className = 'timeline-item custom-item-wrap';
+            wrap.innerHTML =
+                '<button class="delete-item-btn" type="button" title="Remove">&times;</button>' +
+                '<div class="' + markerClass + '"' + markerStyle + '>' + markerInner + '</div>' +
+                '<div class="timeline-content">' +
+                    '<div class="education-card">' +
+                        '<div class="card-header">' +
+                            '<h3 data-edit-key="' + id + '-degree">New Course / Degree</h3>' +
+                            '<span class="duration" data-edit-key="' + id + '-duration">Year – Year</span>' +
+                        '</div>' +
+                        '<p class="college-name" data-edit-key="' + id + '-college">Institute name</p>' +
+                        '<p class="university" data-edit-key="' + id + '-university">University: ...</p>' +
+                        '<p class="branch" data-edit-key="' + id + '-branch">Branch / Specialization</p>' +
+                        '<div class="cgpa-badge">' +
+                            '<span class="cgpa-label">Score:</span>' +
+                            '<span class="cgpa-value" data-edit-key="' + id + '-cgpa">-- / 10</span>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>';
+        } else if (type === 'internship') {
+            const markerStyle = color ? ' style="background:rgb(' + color + ');"' : '';
+            const markerClass = icon ? 'timeline-marker has-icon' : 'timeline-marker';
+            const markerInner = icon ? '<i class="fas ' + icon + '"></i>' : '';
+            wrap.className = 'internship-item custom-item-wrap';
+            wrap.innerHTML =
+                '<button class="delete-item-btn" type="button" title="Remove">&times;</button>' +
+                '<div class="' + markerClass + '"' + markerStyle + '>' + markerInner + '</div>' +
+                '<div class="internship-card">' +
+                    '<div class="card-header">' +
+                        '<h3 data-edit-key="' + id + '-role">New Role / Internship</h3>' +
+                        '<span class="duration" data-edit-key="' + id + '-duration">Duration</span>' +
+                    '</div>' +
+                    '<p class="company" data-edit-key="' + id + '-company">Company name</p>' +
+                    '<p class="description" data-edit-key="' + id + '-desc">Click here to describe what you did...</p>' +
+                '</div>';
+        } else if (type === 'certification') {
+            const useIcon = icon || 'fa-award';
+            const iconStyle = color
+                ? ' style="color: rgb(' + color + '); text-shadow: 0 0 15px rgba(' + color + ',0.4);"'
+                : '';
+            wrap.className = 'cert-card custom-item-wrap';
+            wrap.innerHTML =
+                '<button class="delete-item-btn" type="button" title="Remove">&times;</button>' +
+                '<div class="cert-icon"><i class="fas ' + useIcon + '"' + iconStyle + '></i></div>' +
+                '<h3 data-edit-key="' + id + '-title">New Certification</h3>' +
+                '<p data-edit-key="' + id + '-desc">Click here to add details...</p>';
+        }
+
+        wrap.setAttribute('data-custom-type', type);
+        wrap.setAttribute('data-custom-id', id);
+        return wrap;
+    }
+
+    function makeFieldsEditable(cardEl) {
+        cardEl.querySelectorAll('[data-edit-key]').forEach((el) => {
+            if (!isLinkKey(el.getAttribute('data-edit-key'))) {
+                el.setAttribute('contenteditable', 'true');
+            }
+        });
+    }
+
+    function renderCustomCards() {
+        Object.keys(data.customCards).forEach((type) => {
+            (data.customCards[type] || []).forEach((item) => {
+                const target = document.getElementById(item.targetId);
+                if (!target) return;
+                const el = buildCard(type, item.id, { icon: item.icon, color: item.color });
+                target.appendChild(el);
+            });
+        });
+    }
+
+    // ===================================================
+    // APPLY SAVED DATA TO THE DOM
+    // ===================================================
     function applyTextFields() {
         $$('[data-edit-key]').forEach((el) => {
             const key = el.getAttribute('data-edit-key');
-            if (LINK_KEYS.includes(key)) return; // handled by applyLinkFields
+            if (isLinkKey(key)) return;
             if (data.textFields[key] !== undefined) {
                 el.innerHTML = data.textFields[key];
             }
@@ -75,11 +263,9 @@
     }
 
     function applyLinkFields() {
-        LINK_KEYS.forEach((key) => {
-            if (data.linkFields[key]) {
-                const el = document.getElementById(key);
-                if (el) el.setAttribute('href', data.linkFields[key]);
-            }
+        Object.keys(data.linkFields).forEach((key) => {
+            const el = document.querySelector('[data-edit-key="' + key + '"]');
+            if (el) el.setAttribute('href', data.linkFields[key]);
         });
     }
 
@@ -121,6 +307,9 @@
         }
     }
 
+    // Order matters: build any custom cards first, THEN apply saved
+    // text/link overrides so they land in the right elements.
+    renderCustomCards();
     applyTextFields();
     applyLinkFields();
     applyIdentity();
@@ -138,7 +327,6 @@
     const pinError = $('#pinError');
     const pinSubmitBtn = $('#pinSubmitBtn');
     const pinCancelBtn = $('#pinCancelBtn');
-    const editToolbar = $('#editToolbar');
     const exitEditBtn = $('#exitEditBtn');
     const saveBtn = $('#saveBtn');
     const exportBtn = $('#exportBtn');
@@ -152,6 +340,11 @@
     const toast = $('#editToast');
     const imageEditOverlay = $('#imageEditOverlay');
     const imageUploadInput = $('#imageUploadInput');
+    const addItemOverlay = $('#addItemOverlay');
+    const iconPickerGrid = $('#iconPickerGrid');
+    const colorPickerGrid = $('#colorPickerGrid');
+    const addItemCancelBtn = $('#addItemCancelBtn');
+    const addItemConfirmBtn = $('#addItemConfirmBtn');
 
     function showToast(msg) {
         if (!toast) return;
@@ -173,33 +366,13 @@
         pinModalOverlay?.classList.remove('active');
     }
 
-    function bindLinkEditors() {
-        LINK_KEYS.forEach((key) => {
-            const el = document.getElementById(key);
-            if (!el) return;
-            el.addEventListener('click', (e) => {
-                if (!editModeOn) return;
-                e.preventDefault();
-                const current = el.getAttribute('href') || '';
-                const next = prompt('GitHub link for this project:', current);
-                if (next && next.trim()) {
-                    data.linkFields[key] = next.trim();
-                    el.setAttribute('href', next.trim());
-                    persistNow();
-                    showToast('Link updated');
-                }
-            });
-        });
-    }
-
     function enterEditMode() {
         editModeOn = true;
         document.body.classList.add('edit-mode');
         $$('[data-edit-key]').forEach((el) => {
-            const key = el.getAttribute('data-edit-key');
-            if (!LINK_KEYS.includes(key)) el.setAttribute('contenteditable', 'true');
+            if (!isLinkKey(el.getAttribute('data-edit-key'))) el.setAttribute('contenteditable', 'true');
         });
-        showToast('Edit mode on — click any highlighted text to change it');
+        showToast('Edit mode on — click highlighted text to change it, or use + Add buttons');
     }
 
     function exitEditMode() {
@@ -234,12 +407,12 @@
 
     exitEditBtn?.addEventListener('click', exitEditMode);
 
-    // ===== Autosave while typing =====
+    // ===== Autosave while typing (works for original AND custom fields) =====
     function collectTextFields() {
         const fields = {};
         $$('[data-edit-key]').forEach((el) => {
             const key = el.getAttribute('data-edit-key');
-            if (LINK_KEYS.includes(key)) return;
+            if (isLinkKey(key)) return;
             fields[key] = el.innerHTML.trim();
         });
         return fields;
@@ -259,7 +432,6 @@
         if (!editModeOn) return;
         if (!(e.target && e.target.hasAttribute && e.target.hasAttribute('data-edit-key'))) return;
 
-        // Keep every "name" instance in sync live while editing the hero name.
         if (e.target.getAttribute('data-edit-key') === 'hero-name') {
             const name = e.target.textContent;
             $$('.sync-name').forEach((el) => { if (el !== e.target) el.textContent = name; });
@@ -298,16 +470,10 @@
         reader.onload = () => {
             try {
                 const parsed = JSON.parse(reader.result);
-                data = Object.assign({ textFields: {}, linkFields: {}, identity: {}, profileImage: null }, parsed);
-                data.textFields = data.textFields || {};
-                data.linkFields = data.linkFields || {};
-                data.identity = data.identity || {};
-                saveData(data);
-                applyTextFields();
-                applyLinkFields();
-                applyIdentity();
-                applyProfileImage();
-                showToast('Backup imported successfully');
+                const merged = Object.assign(defaultData(), parsed);
+                merged.customCards = Object.assign(defaultData().customCards, parsed.customCards || {});
+                saveData(merged);
+                location.reload(); // simplest way to rebuild custom cards cleanly
             } catch (err) {
                 showToast('That file could not be read as a backup');
             }
@@ -318,7 +484,7 @@
 
     // ===== Reset All =====
     resetBtn?.addEventListener('click', () => {
-        if (confirm('This erases all saved edits in this browser and restores the original content. Continue?')) {
+        if (confirm('This erases all saved edits and added items in this browser, and restores the original content. Continue?')) {
             localStorage.removeItem(STORAGE_KEY);
             location.reload();
         }
@@ -388,7 +554,170 @@
         imageUploadInput.value = '';
     });
 
-    bindLinkEditors();
+    // ===================================================
+    // ADD NEW ITEM — icon/color picker, then insert the card
+    // ===================================================
+    let pendingAdd = null; // { type, targetId }
+    let pickedIcon = null;
+    let pickedColor = null;
+
+    function buildPickerGrids(type) {
+        const config = PICKER_CONFIG[type] || { icons: [], allowColor: false };
+
+        // Icon grid — first tile is always "Auto" (no icon override)
+        iconPickerGrid.innerHTML = '';
+        const autoIconBtn = document.createElement('button');
+        autoIconBtn.type = 'button';
+        autoIconBtn.className = 'icon-pick-btn auto-option selected';
+        autoIconBtn.textContent = 'Auto';
+        autoIconBtn.dataset.icon = '';
+        iconPickerGrid.appendChild(autoIconBtn);
+
+        config.icons.forEach((iconClass) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'icon-pick-btn';
+            btn.dataset.icon = iconClass;
+            btn.innerHTML = '<i class="fas ' + iconClass + '"></i>';
+            iconPickerGrid.appendChild(btn);
+        });
+
+        // Color grid — first tile is always "Auto" (matches theme, no override)
+        colorPickerGrid.innerHTML = '';
+        if (config.allowColor) {
+            $('#colorPickerSection').style.display = '';
+            const autoColorBtn = document.createElement('button');
+            autoColorBtn.type = 'button';
+            autoColorBtn.className = 'color-pick-btn auto-option selected';
+            autoColorBtn.textContent = 'Auto';
+            autoColorBtn.dataset.color = '';
+            colorPickerGrid.appendChild(autoColorBtn);
+
+            COLOR_OPTIONS.forEach((opt) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'color-pick-btn';
+                btn.dataset.color = opt.value;
+                btn.title = opt.name;
+                btn.style.background = 'rgb(' + opt.value + ')';
+                colorPickerGrid.appendChild(btn);
+            });
+        } else {
+            $('#colorPickerSection').style.display = 'none';
+        }
+
+        pickedIcon = null;
+        pickedColor = null;
+    }
+
+    iconPickerGrid?.addEventListener('click', (e) => {
+        const btn = e.target.closest('.icon-pick-btn');
+        if (!btn) return;
+        iconPickerGrid.querySelectorAll('.icon-pick-btn').forEach((b) => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        pickedIcon = btn.dataset.icon || null;
+    });
+
+    colorPickerGrid?.addEventListener('click', (e) => {
+        const btn = e.target.closest('.color-pick-btn');
+        if (!btn) return;
+        colorPickerGrid.querySelectorAll('.color-pick-btn').forEach((b) => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        pickedColor = btn.dataset.color || null;
+    });
+
+    function openAddItemModal(type, targetId) {
+        pendingAdd = { type: type, targetId: targetId };
+        buildPickerGrids(type);
+        addItemOverlay?.classList.add('active');
+    }
+
+    function closeAddItemModal() {
+        pendingAdd = null;
+        addItemOverlay?.classList.remove('active');
+    }
+
+    addItemCancelBtn?.addEventListener('click', closeAddItemModal);
+    addItemOverlay?.addEventListener('click', (e) => {
+        if (e.target === addItemOverlay) closeAddItemModal();
+    });
+
+    addItemConfirmBtn?.addEventListener('click', () => {
+        if (!pendingAdd) return;
+        addNewItem(pendingAdd.type, pendingAdd.targetId, { icon: pickedIcon, color: pickedColor });
+        closeAddItemModal();
+    });
+
+    function addNewItem(type, targetId, options) {
+        const target = document.getElementById(targetId);
+        if (!target) return;
+
+        options = options || {};
+        const id = genId('c-' + type + '-');
+        const el = buildCard(type, id, options);
+        target.appendChild(el);
+
+        data.customCards[type] = data.customCards[type] || [];
+        data.customCards[type].push({
+            id: id,
+            targetId: targetId,
+            icon: options.icon || null,
+            color: options.color || null
+        });
+        saveData(data);
+
+        if (editModeOn) makeFieldsEditable(el);
+
+        const firstField = el.querySelector('[data-edit-key]');
+        firstField?.focus();
+
+        showToast('New item added — click its text to fill it in');
+    }
+
+    // Delegated: "+ Add ..." buttons open the picker modal
+    document.addEventListener('click', (e) => {
+        const addBtn = e.target.closest('.add-item-btn');
+        if (addBtn) {
+            openAddItemModal(addBtn.getAttribute('data-add-type'), addBtn.getAttribute('data-add-target'));
+            return;
+        }
+
+        // Delegated: delete (x) button on any custom card
+        const delBtn = e.target.closest('.delete-item-btn');
+        if (delBtn) {
+            const cardEl = delBtn.closest('.custom-item-wrap');
+            if (!cardEl) return;
+            if (!confirm('Remove this item? This cannot be undone.')) return;
+
+            const type = cardEl.getAttribute('data-custom-type');
+            const id = cardEl.getAttribute('data-custom-id');
+
+            if (data.customCards[type]) {
+                data.customCards[type] = data.customCards[type].filter((it) => it.id !== id);
+            }
+            Object.keys(data.textFields).forEach((k) => { if (k.indexOf(id) === 0) delete data.textFields[k]; });
+            Object.keys(data.linkFields).forEach((k) => { if (k.indexOf(id) === 0) delete data.linkFields[k]; });
+            saveData(data);
+            cardEl.remove();
+            showToast('Item removed');
+            return;
+        }
+
+        // Delegated: click a GitHub link field to change its URL
+        const linkEl = e.target.closest('[data-edit-key$="-github"]');
+        if (linkEl && editModeOn) {
+            e.preventDefault();
+            const key = linkEl.getAttribute('data-edit-key');
+            const current = linkEl.getAttribute('href') || '';
+            const next = prompt('GitHub link for this project:', current);
+            if (next && next.trim()) {
+                data.linkFields[key] = next.trim();
+                linkEl.setAttribute('href', next.trim());
+                persistNow();
+                showToast('Link updated');
+            }
+        }
+    });
 
     // ===================================================
     // Ambient cursor glow (desktop only, follows pointer)
@@ -396,7 +725,7 @@
     const cursorGlow = $('#cursorGlow');
     if (cursorGlow && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
         window.addEventListener('mousemove', (e) => {
-            cursorGlow.style.transform = `translate(${e.clientX}px, ${e.clientY}px) translate(-50%, -50%)`;
+            cursorGlow.style.transform = 'translate(' + e.clientX + 'px, ' + e.clientY + 'px) translate(-50%, -50%)';
         });
     }
 })();

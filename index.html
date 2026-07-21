@@ -101,32 +101,41 @@
             
             <div class="skills-grid">
                 <!-- Programming Languages -->
-                <div class="skill-category">
+                <div class="skill-category" data-skill-category="0">
                     <h3 class="category-title" data-edit-key="skill-cat-1">Programming Languages</h3>
-                    <div class="skills-list">
+                    <div class="skills-list" id="skillsList0">
                         <div class="skill-item simple" data-edit-key="skill-1">C</div>
                         <div class="skill-item simple" data-edit-key="skill-2">Python</div>
                         <div class="skill-item simple" data-edit-key="skill-3">Java (OOP)</div>
                     </div>
+                    <button class="add-item-btn" data-add-type="skill" data-add-target="skillsList0">
+                        <i class="fas fa-plus"></i> Add Skill
+                    </button>
                 </div>
 
                 <!-- Frontend -->
-                <div class="skill-category">
+                <div class="skill-category" data-skill-category="1">
                     <h3 class="category-title" data-edit-key="skill-cat-2">Web Technologies</h3>
-                    <div class="skills-list">
+                    <div class="skills-list" id="skillsList1">
                         <div class="skill-item simple" data-edit-key="skill-4">HTML5</div>
                         <div class="skill-item simple" data-edit-key="skill-5">CSS3</div>
                         <div class="skill-item simple" data-edit-key="skill-6">JavaScript</div>
                     </div>
+                    <button class="add-item-btn" data-add-type="skill" data-add-target="skillsList1">
+                        <i class="fas fa-plus"></i> Add Skill
+                    </button>
                 </div>
 
                 <!-- Backend -->
-                <div class="skill-category">
+                <div class="skill-category" data-skill-category="2">
                     <h3 class="category-title" data-edit-key="skill-cat-3">Tools</h3>
-                    <div class="skills-list">
+                    <div class="skills-list" id="skillsList2">
                         <div class="skill-item simple" data-edit-key="skill-7">Git & GitHub</div>
                         <div class="skill-item simple" data-edit-key="skill-8">VS Code</div>
                     </div>
+                    <button class="add-item-btn" data-add-type="skill" data-add-target="skillsList2">
+                        <i class="fas fa-plus"></i> Add Skill
+                    </button>
                 </div>
             </div>
 
@@ -150,7 +159,7 @@
     <section id="education" class="education">
         <div class="container">
             <h2 class="section-title">Education</h2>
-            <div class="education-timeline">
+            <div class="education-timeline" id="educationTimeline">
                 <div class="timeline-item">
                     <div class="timeline-marker"></div>
                     <div class="timeline-content">
@@ -169,6 +178,12 @@
                         </div>
                     </div>
                 </div>
+            </div>
+
+            <div class="add-item-btn-wrap">
+                <button class="add-item-btn" data-add-type="education" data-add-target="educationTimeline">
+                    <i class="fas fa-plus"></i> Add Education
+                </button>
             </div>
         </div>
     </section>
@@ -189,7 +204,7 @@
             </div>
 
             <!-- Projects Grid -->
-            <div class="projects-grid">
+            <div class="projects-grid" id="projectsGrid">
                 <!-- ShopEase Project -->
                 <div class="project-card" data-tags="html,css,python,django">
                     <div class="project-image project-shopease">
@@ -283,6 +298,12 @@
                     </div>
                 </div>
             </div>
+
+            <div class="add-item-btn-wrap">
+                <button class="add-item-btn" data-add-type="project" data-add-target="projectsGrid">
+                    <i class="fas fa-plus"></i> Add Project
+                </button>
+            </div>
         </div>
     </section>
 
@@ -290,7 +311,7 @@
     <section id="internship" class="internship">
         <div class="container">
             <h2 class="section-title">Internship Experience</h2>
-            <div class="internship-timeline">
+            <div class="internship-timeline" id="internshipTimeline">
                 <!-- CodeAlpha Internship -->
                 <div class="internship-item">
                     <div class="timeline-marker"></div>
@@ -337,6 +358,12 @@
                     </div>
                 </div>
             </div>
+
+            <div class="add-item-btn-wrap">
+                <button class="add-item-btn" data-add-type="internship" data-add-target="internshipTimeline">
+                    <i class="fas fa-plus"></i> Add Internship
+                </button>
+            </div>
         </div>
     </section>
 
@@ -344,7 +371,7 @@
     <section id="certifications" class="certifications">
         <div class="container">
             <h2 class="section-title">Certifications & Achievements</h2>
-            <div class="certifications-grid">
+            <div class="certifications-grid" id="certGrid">
                 <div class="cert-card">
                     <div class="cert-icon">
                         <i class="fas fa-trophy"></i>
@@ -373,6 +400,12 @@
                     <h3 data-edit-key="cert-4-title">Google Cloud - Generative AI</h3>
                     <p data-edit-key="cert-4-desc">Introduction to Generative AI with Simplilearn powered by Google Cloud training.</p>
                 </div>
+            </div>
+
+            <div class="add-item-btn-wrap">
+                <button class="add-item-btn" data-add-type="certification" data-add-target="certGrid">
+                    <i class="fas fa-plus"></i> Add Certification
+                </button>
             </div>
         </div>
     </section>
@@ -522,6 +555,26 @@
             <div class="admin-modal-actions">
                 <button class="btn btn-secondary" id="qeCancelBtn" type="button">Cancel</button>
                 <button class="btn btn-primary" id="qeSaveBtn" type="button">Apply Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Item — Icon & Color Picker Modal -->
+    <div class="admin-modal-overlay" id="addItemOverlay">
+        <div class="admin-modal admin-modal-wide">
+            <h3><i class="fas fa-shapes"></i> Customize New Item</h3>
+            <p class="admin-modal-hint">Pick an icon and color, or just click "Add Item" to match the existing design automatically.</p>
+            <div class="picker-section" id="iconPickerSection">
+                <label class="picker-label">Icon</label>
+                <div class="icon-picker-grid" id="iconPickerGrid"></div>
+            </div>
+            <div class="picker-section" id="colorPickerSection">
+                <label class="picker-label">Color Theme</label>
+                <div class="color-picker-grid" id="colorPickerGrid"></div>
+            </div>
+            <div class="admin-modal-actions">
+                <button class="btn btn-secondary" id="addItemCancelBtn" type="button">Cancel</button>
+                <button class="btn btn-primary" id="addItemConfirmBtn" type="button">Add Item</button>
             </div>
         </div>
     </div>

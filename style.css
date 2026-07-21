@@ -2209,3 +2209,208 @@ body.edit-mode #profileImageWrap:hover .image-edit-overlay {
         height: 48px;
     }
 }
+
+/* ===========================================================
+   ADD / DELETE CUSTOM ITEMS  (Edit Mode)
+   =========================================================== */
+
+.add-item-btn,
+.add-item-btn-wrap {
+    display: none;
+}
+
+body.edit-mode .add-item-btn-wrap {
+    display: flex;
+    justify-content: center;
+    margin-top: 2.5rem;
+}
+
+body.edit-mode .skill-category .add-item-btn {
+    display: inline-flex;
+    margin-top: 1.5rem;
+}
+
+.add-item-btn {
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(0, 229, 255, 0.08);
+    border: 1.5px dashed rgba(0, 229, 255, 0.5);
+    color: var(--primary-color);
+    padding: 0.7rem 1.4rem;
+    border-radius: var(--radius-medium);
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: var(--transition-fast);
+}
+
+.add-item-btn:hover {
+    background: rgba(0, 229, 255, 0.18);
+    border-color: var(--primary-color);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 229, 255, 0.25);
+}
+
+/* Wrapper so a delete (x) button can be positioned on any custom card,
+   whether it's a skill chip, project card, education/internship card,
+   or certification card. */
+.custom-item-wrap {
+    position: relative;
+}
+
+.delete-item-btn {
+    display: none;
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: none;
+    background: var(--secondary-color);
+    color: #fff;
+    font-size: 1rem;
+    line-height: 1;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 5;
+    box-shadow: 0 4px 12px rgba(255, 0, 110, 0.4);
+    transition: var(--transition-fast);
+}
+
+body.edit-mode .delete-item-btn {
+    display: flex;
+}
+
+.delete-item-btn:hover {
+    transform: scale(1.15);
+    background: #d10058;
+}
+
+/* Skill chip delete button sits closer in, since chips are small */
+.skill-item.simple.custom-item-wrap {
+    padding-right: 1.8rem;
+}
+
+.skill-item.simple .delete-item-btn {
+    top: 50%;
+    right: 6px;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    font-size: 0.8rem;
+}
+
+.skill-item.simple .delete-item-btn:hover {
+    transform: translateY(-50%) scale(1.15);
+}
+
+/* Custom project cards use the same base look as existing ones */
+.project-custom {
+    background: linear-gradient(135deg, rgba(0, 229, 255, 0.25) 0%, rgba(255, 0, 110, 0.2) 100%);
+}
+
+/* ===========================================================
+   ICON & COLOR PICKER  (used by the Add Item modal)
+   =========================================================== */
+
+.picker-section {
+    margin-bottom: 1.5rem;
+}
+
+.picker-label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--muted-text);
+    font-weight: 600;
+    margin-bottom: 0.6rem;
+}
+
+.icon-picker-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 0.6rem;
+}
+
+.icon-pick-btn {
+    width: 100%;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 229, 255, 0.06);
+    border: 1.5px solid rgba(0, 229, 255, 0.25);
+    border-radius: var(--radius-small);
+    color: var(--light-text);
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: var(--transition-fast);
+}
+
+.icon-pick-btn.auto-option {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--muted-text);
+}
+
+.icon-pick-btn:hover {
+    border-color: var(--primary-color);
+    background: rgba(0, 229, 255, 0.15);
+}
+
+.icon-pick-btn.selected {
+    border-color: var(--primary-color);
+    background: rgba(0, 229, 255, 0.25);
+    box-shadow: 0 0 15px rgba(0, 229, 255, 0.4);
+    color: var(--primary-color);
+}
+
+.color-picker-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.6rem;
+}
+
+.color-pick-btn {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.15);
+    cursor: pointer;
+    transition: var(--transition-fast);
+    position: relative;
+}
+
+.color-pick-btn.auto-option {
+    background: var(--gradient-primary);
+    font-size: 0.55rem;
+    font-weight: 700;
+    color: var(--dark-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    line-height: 1;
+}
+
+.color-pick-btn:hover {
+    transform: scale(1.1);
+}
+
+.color-pick-btn.selected {
+    border-color: #fff;
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.2), 0 0 15px rgba(0, 229, 255, 0.5);
+    transform: scale(1.12);
+}
+
+/* Icon badge inside a timeline marker, for education/internship items
+   that opt into an icon (default markers stay a plain dot, unchanged). */
+.timeline-marker.has-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--dark-bg);
+    font-size: 0.85rem;
+}
