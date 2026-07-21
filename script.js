@@ -166,50 +166,84 @@ filterButtons.forEach(button => {
 });
 
 // ===== Contact Form Handling =====
+// Sends real emails using Web3Forms (a free service made for static sites
+// with no backend). Get your own free access key at https://web3forms.com
+// — enter your email, click "Create Access Key", copy the key it gives you,
+// and paste it below. No account/password needed.
+const WEB3FORMS_ACCESS_KEY = 'PASTE_YOUR_ACCESS_KEY_HERE';
+
 const contactForm = document.getElementById('contactForm');
 
 if (contactForm) {
     contactForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        
+
         // Get form data
         const name = document.getElementById('name').value;
         const email = document.getElementById('email').value;
         const subject = document.getElementById('subject').value;
         const message = document.getElementById('message').value;
-        
+
         // Validate form
         if (!name || !email || !subject || !message) {
             alert('Please fill all fields');
             return;
         }
-        
+
         // Email validation
         const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!emailPattern.test(email)) {
             alert('Please enter a valid email');
             return;
         }
-        
-        // Show success message
+
+        if (WEB3FORMS_ACCESS_KEY === '0f307034-505f-42b9-87f0-1d9d8e479c2f') {
+            alert('The contact form needs a free Web3Forms access key before it can send emails. See the comment at the top of script.js for the 1-minute setup.');
+            return;
+        }
+
         const submitBtn = contactForm.querySelector('button[type="submit"]');
         const originalText = submitBtn.textContent;
-        submitBtn.textContent = 'Message Sent! ✓';
-        submitBtn.style.background = 'linear-gradient(135deg, #00BCD4, #4CAF50)';
-        
-        // Reset form
-        contactForm.reset();
-        
-        // Restore button after 3 seconds
-        setTimeout(() => {
-            submitBtn.textContent = originalText;
-            submitBtn.style.background = '';
-        }, 3000);
-        
-        // In a real application, you would send the form data to a server here
-        // Example with EmailJS (requires account setup):
-        // You can integrate EmailJS service for actual email sending
-        console.log('Form Data:', { name, email, subject, message });
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Sending...';
+
+        try {
+            const response = await fetch('https://api.web3forms.com/submit', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json'
+                },
+                body: JSON.stringify({
+                    access_key: WEB3FORMS_ACCESS_KEY,
+                    name: name,
+                    email: email,
+                    subject: 'Portfolio Contact: ' + subject,
+                    message: message,
+                    botcheck: document.getElementById('botcheck')?.checked || false
+                })
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                submitBtn.textContent = 'Message Sent! ✓';
+                submitBtn.style.background = 'linear-gradient(135deg, #00BCD4, #4CAF50)';
+                contactForm.reset();
+            } else {
+                throw new Error(result.message || 'Something went wrong');
+            }
+        } catch (err) {
+            console.error('Contact form error:', err);
+            submitBtn.textContent = 'Failed — Try Again';
+            submitBtn.style.background = 'linear-gradient(135deg, #FF006E, #FF4444)';
+        } finally {
+            submitBtn.disabled = false;
+            setTimeout(() => {
+                submitBtn.textContent = originalText;
+                submitBtn.style.background = '';
+            }, 3000);
+        }
     });
 }
 
