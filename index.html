@@ -6,6 +6,9 @@
     <title>Tushar Vishwakarma | Full Stack Web Developer</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
     <!-- Loading Screen -->
@@ -16,20 +19,30 @@
     <!-- Particle Background -->
     <div class="particles" id="particles"></div>
 
+    <!-- Futuristic Ambient Layers -->
+    <div class="ai-grid" aria-hidden="true"></div>
+    <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+    <div class="scan-line" aria-hidden="true"></div>
+
     <!-- Home Section -->
     <section id="home" class="hero">
         <div class="hero-content">
             <h1 class="hero-title">
-                Hi, I'm <span class="gradient-text">Tushar Vishwakarma</span>
+                Hi, I'm <span class="gradient-text glitch-text sync-name" data-edit-key="hero-name" data-text="Tushar Vishwakarma">Tushar Vishwakarma</span>
             </h1>
-            <div class="hero-image">
-                <img src="profile.jpg" alt="Tushar Vishwakarma" class="profile-image-hero">
+            <div class="hero-image" id="profileImageWrap">
+                <img src="profile.jpg" alt="Tushar Vishwakarma" class="profile-image-hero" id="profileImg">
+                <div class="image-edit-overlay" id="imageEditOverlay">
+                    <i class="fas fa-camera"></i>
+                    <span>Change Photo</span>
+                </div>
+                <input type="file" id="imageUploadInput" accept="image/*" hidden>
             </div>
             <p class="hero-subtitle">
                 <span class="typing-text" id="typingText"></span>
                 <span class="typing-cursor">|</span>
             </p>
-            <p class="hero-description">
+            <p class="hero-description" data-edit-key="hero-description">
                 Turning Ideas into Real-World Web Applications
             </p>
             <div class="hero-buttons">
@@ -37,13 +50,13 @@
                 <a href="#contact" class="btn btn-secondary">Get In Touch</a>
             </div>
             <div class="social-icons">
-                <a href="https://github.com/vishwakarmatushar884-ai" target="_blank" class="social-link">
+                <a href="https://github.com/vishwakarmatushar884-ai" target="_blank" class="social-link sync-github">
                     <i class="fab fa-github"></i>
                 </a>
-                <a href="https://www.linkedin.com/in/tushar-vishwakarma-856b43331/" target="_blank" class="social-link">
+                <a href="https://www.linkedin.com/in/tushar-vishwakarma-856b43331/" target="_blank" class="social-link sync-linkedin">
                     <i class="fab fa-linkedin"></i>
                 </a>
-                <a href="mailto:vishwakarmatushar884@gmail.com" class="social-link">
+                <a href="mailto:vishwakarmatushar884@gmail.com" class="social-link sync-email-link">
                     <i class="fas fa-envelope"></i>
                 </a>
             </div>
@@ -60,22 +73,22 @@
             <h2 class="section-title">About Me</h2>
             <div class="about-content">
                 <div class="about-text">
-                    <p>
+                    <p data-edit-key="about-p1">
                         I am an Engineering student currently pursuing <strong>B.Tech in Information Technology</strong> 
                         from Buddha Institute of Technology, GIDA, Gorakhpur, affiliated with Dr. A.P.J. Abdul Kalam 
                         Technical University, Lucknow.
                     </p>
-                    <p>
+                    <p data-edit-key="about-p2">
                         I chose Web Development because I enjoy <strong>turning ideas into real-world applications</strong>. 
                         I am still learning and continuously improving my skills by building projects, completing internships, 
                         and exploring new technologies.
                     </p>
-                    <p>
+                    <p data-edit-key="about-p3">
                         My goal is to become a skilled <strong>Full Stack Developer</strong> and contribute to meaningful 
                         software that solves real-world problems. I believe in writing clean, maintainable code and staying 
                         updated with the latest technologies.
                     </p>
-                    <a href="#" class="btn btn-primary" download>Download Resume</a>
+                    <a href="#" class="btn btn-primary" id="resumeLink" download>Download Resume</a>
                 </div>
             </div>
         </div>
@@ -89,30 +102,30 @@
             <div class="skills-grid">
                 <!-- Programming Languages -->
                 <div class="skill-category">
-                    <h3 class="category-title">Programming Languages</h3>
+                    <h3 class="category-title" data-edit-key="skill-cat-1">Programming Languages</h3>
                     <div class="skills-list">
-                        <div class="skill-item simple">C</div>
-                        <div class="skill-item simple">Python</div>
-                        <div class="skill-item simple">Java (OOP)</div>
+                        <div class="skill-item simple" data-edit-key="skill-1">C</div>
+                        <div class="skill-item simple" data-edit-key="skill-2">Python</div>
+                        <div class="skill-item simple" data-edit-key="skill-3">Java (OOP)</div>
                     </div>
                 </div>
 
                 <!-- Frontend -->
                 <div class="skill-category">
-                    <h3 class="category-title">Web Technologies</h3>
+                    <h3 class="category-title" data-edit-key="skill-cat-2">Web Technologies</h3>
                     <div class="skills-list">
-                        <div class="skill-item simple">HTML5</div>
-                        <div class="skill-item simple">CSS3</div>
-                        <div class="skill-item simple">JavaScript</div>
+                        <div class="skill-item simple" data-edit-key="skill-4">HTML5</div>
+                        <div class="skill-item simple" data-edit-key="skill-5">CSS3</div>
+                        <div class="skill-item simple" data-edit-key="skill-6">JavaScript</div>
                     </div>
                 </div>
 
                 <!-- Backend -->
                 <div class="skill-category">
-                    <h3 class="category-title">Tools</h3>
+                    <h3 class="category-title" data-edit-key="skill-cat-3">Tools</h3>
                     <div class="skills-list">
-                        <div class="skill-item simple">Git & GitHub</div>
-                        <div class="skill-item simple">VS Code</div>
+                        <div class="skill-item simple" data-edit-key="skill-7">Git & GitHub</div>
+                        <div class="skill-item simple" data-edit-key="skill-8">VS Code</div>
                     </div>
                 </div>
             </div>
@@ -143,15 +156,15 @@
                     <div class="timeline-content">
                         <div class="education-card">
                             <div class="card-header">
-                                <h3>Bachelor of Technology</h3>
-                                <span class="duration">2024 – 2028</span>
+                                <h3 data-edit-key="edu-degree">Bachelor of Technology</h3>
+                                <span class="duration" data-edit-key="edu-duration">2024 – 2028</span>
                             </div>
-                            <p class="college-name">Buddha Institute of Technology, GIDA, Gorakhpur</p>
-                            <p class="university">University: Dr. A.P.J. Abdul Kalam Technical University, Lucknow</p>
-                            <p class="branch">Branch: Information Technology</p>
+                            <p class="college-name" data-edit-key="edu-college">Buddha Institute of Technology, GIDA, Gorakhpur</p>
+                            <p class="university" data-edit-key="edu-university">University: Dr. A.P.J. Abdul Kalam Technical University, Lucknow</p>
+                            <p class="branch" data-edit-key="edu-branch">Branch: Information Technology</p>
                             <div class="cgpa-badge">
                                 <span class="cgpa-label">Current CGPA:</span>
-                                <span class="cgpa-value">7.8 / 10</span>
+                                <span class="cgpa-value" data-edit-key="edu-cgpa">7.8 / 10</span>
                             </div>
                         </div>
                     </div>
@@ -185,7 +198,7 @@
                             <span class="graphic-text">E-Commerce</span>
                         </div>
                         <div class="project-overlay">
-                            <a href="https://github.com/vishwakarmatushar884-ai/Codealpha_Task1" target="_blank" class="project-btn">
+                            <a href="https://github.com/vishwakarmatushar884-ai/Codealpha_Task1" target="_blank" class="project-btn" id="proj-1-github" data-edit-key="proj-1-github">
                                 <i class="fab fa-github"></i> GitHub
                             </a>
                             <a href="#" class="project-btn disabled" title="Live demo not available">
@@ -194,8 +207,8 @@
                         </div>
                     </div>
                     <div class="project-content">
-                        <h3 class="project-title">ShopEase</h3>
-                        <p class="project-description">
+                        <h3 class="project-title" data-edit-key="proj-1-title">ShopEase</h3>
+                        <p class="project-description" data-edit-key="proj-1-desc">
                             A beginner-friendly E-Commerce website with product listings, shopping cart, 
                             and basic payment integration.
                         </p>
@@ -216,7 +229,7 @@
                             <span class="graphic-text">Social Media</span>
                         </div>
                         <div class="project-overlay">
-                            <a href="https://github.com/vishwakarmatushar884-ai/Codealpha_Task2.git" target="_blank" class="project-btn">
+                            <a href="https://github.com/vishwakarmatushar884-ai/Codealpha_Task2.git" target="_blank" class="project-btn" id="proj-2-github" data-edit-key="proj-2-github">
                                 <i class="fab fa-github"></i> GitHub
                             </a>
                             <a href="#" class="project-btn disabled" title="Live demo not available">
@@ -225,8 +238,8 @@
                         </div>
                     </div>
                     <div class="project-content">
-                        <h3 class="project-title">Sphere</h3>
-                        <p class="project-description">
+                        <h3 class="project-title" data-edit-key="proj-2-title">Sphere</h3>
+                        <p class="project-description" data-edit-key="proj-2-desc">
                             A beginner-friendly Social Media Platform with user profiles, posts, likes, 
                             comments, and real-time notifications.
                         </p>
@@ -248,7 +261,7 @@
                             <span class="graphic-text">Face Recognition</span>
                         </div>
                         <div class="project-overlay">
-                            <a href="https://github.com/vishwakarmatushar884-ai/VISAGE-ID.git" target="_blank" class="project-btn">
+                            <a href="https://github.com/vishwakarmatushar884-ai/VISAGE-ID.git" target="_blank" class="project-btn" id="proj-3-github" data-edit-key="proj-3-github">
                                 <i class="fab fa-github"></i> GitHub
                             </a>
                             <a href="#" class="project-btn disabled" title="Live demo not available">
@@ -257,8 +270,8 @@
                         </div>
                     </div>
                     <div class="project-content">
-                        <h3 class="project-title">Visage ID</h3>
-                        <p class="project-description">
+                        <h3 class="project-title" data-edit-key="proj-3-title">Visage ID</h3>
+                        <p class="project-description" data-edit-key="proj-3-desc">
                             Attendance Management using Face Recognition. Automated facial recognition system 
                             for tracking attendance efficiently.
                         </p>
@@ -283,11 +296,11 @@
                     <div class="timeline-marker"></div>
                     <div class="internship-card">
                         <div class="card-header">
-                            <h3>Full Stack Web Developer Intern</h3>
-                            <span class="duration">1 Month</span>
+                            <h3 data-edit-key="intern-1-role">Full Stack Web Developer Intern</h3>
+                            <span class="duration" data-edit-key="intern-1-duration">1 Month</span>
                         </div>
-                        <p class="company">CodeAlpha</p>
-                        <p class="description">
+                        <p class="company" data-edit-key="intern-1-company">CodeAlpha</p>
+                        <p class="description" data-edit-key="intern-1-desc">
                             Developed responsive web applications using HTML, CSS, JavaScript, and Python (Django). 
                             Collaborated with team members to build real-world projects and learned best practices 
                             in web development.
@@ -307,11 +320,11 @@
                     <div class="timeline-marker"></div>
                     <div class="internship-card">
                         <div class="card-header">
-                            <h3>Java Full Stack Developer Intern</h3>
-                            <span class="duration">8 Weeks</span>
+                            <h3 data-edit-key="intern-2-role">Java Full Stack Developer Intern</h3>
+                            <span class="duration" data-edit-key="intern-2-duration">8 Weeks</span>
                         </div>
-                        <p class="company">Eduskills</p>
-                        <p class="description">
+                        <p class="company" data-edit-key="intern-2-company">Eduskills</p>
+                        <p class="description" data-edit-key="intern-2-desc">
                             Worked on Java-based full stack development projects. Gained hands-on experience with 
                             backend development, database design, and API creation. Learned industry standards and 
                             coding practices.
@@ -336,29 +349,29 @@
                     <div class="cert-icon">
                         <i class="fas fa-trophy"></i>
                     </div>
-                    <h3>HackIndia Hackathon 2026</h3>
-                    <p>Participated in a national-level hackathon and built innovative solutions under pressure.</p>
+                    <h3 data-edit-key="cert-1-title">HackIndia Hackathon 2026</h3>
+                    <p data-edit-key="cert-1-desc">Participated in a national-level hackathon and built innovative solutions under pressure.</p>
                 </div>
                 <div class="cert-card">
                     <div class="cert-icon">
                         <i class="fas fa-certificate"></i>
                     </div>
-                    <h3>TCS iON IT Primer</h3>
-                    <p>Completed foundational training in IT fundamentals and professional development.</p>
+                    <h3 data-edit-key="cert-2-title">TCS iON IT Primer</h3>
+                    <p data-edit-key="cert-2-desc">Completed foundational training in IT fundamentals and professional development.</p>
                 </div>
                 <div class="cert-card">
                     <div class="cert-icon">
                         <i class="fas fa-leaf"></i>
                     </div>
-                    <h3>Infosys Springboard - Java Spring Boot</h3>
-                    <p>Mastered Java Spring Boot framework for building scalable backend applications.</p>
+                    <h3 data-edit-key="cert-3-title">Infosys Springboard - Java Spring Boot</h3>
+                    <p data-edit-key="cert-3-desc">Mastered Java Spring Boot framework for building scalable backend applications.</p>
                 </div>
                 <div class="cert-card">
                     <div class="cert-icon">
                         <i class="fas fa-brain"></i>
                     </div>
-                    <h3>Google Cloud - Generative AI</h3>
-                    <p>Introduction to Generative AI with Simplilearn powered by Google Cloud training.</p>
+                    <h3 data-edit-key="cert-4-title">Google Cloud - Generative AI</h3>
+                    <p data-edit-key="cert-4-desc">Introduction to Generative AI with Simplilearn powered by Google Cloud training.</p>
                 </div>
             </div>
         </div>
@@ -376,7 +389,7 @@
                         </div>
                         <div class="info-text">
                             <h3>Email</h3>
-                            <a href="mailto:vishwakarmatushar884@gmail.com">vishwakarmatushar884@gmail.com</a>
+                            <a href="mailto:vishwakarmatushar884@gmail.com" class="sync-email-link sync-email-text">vishwakarmatushar884@gmail.com</a>
                         </div>
                     </div>
                     <div class="info-item">
@@ -385,7 +398,7 @@
                         </div>
                         <div class="info-text">
                             <h3>Phone</h3>
-                            <a href="tel:+919140754689">+91 9140754689</a>
+                            <a href="tel:+919140754689" class="sync-phone-link sync-phone-text">+91 9140754689</a>
                         </div>
                     </div>
                     <div class="info-item">
@@ -394,7 +407,7 @@
                         </div>
                         <div class="info-text">
                             <h3>Location</h3>
-                            <p>Gorakhpur, Uttar Pradesh, India</p>
+                            <p class="sync-location">Gorakhpur, Uttar Pradesh, India</p>
                         </div>
                     </div>
                 </div>
@@ -423,8 +436,8 @@
         <div class="container">
             <div class="footer-content">
                 <div class="footer-section">
-                    <h3>Tushar Vishwakarma</h3>
-                    <p>Aspiring Software Engineer | Engineering Student</p>
+                    <h3 class="sync-name">Tushar Vishwakarma</h3>
+                    <p data-edit-key="footer-tagline">Aspiring Software Engineer | Engineering Student</p>
                 </div>
                 <div class="footer-section">
                     <h3>Quick Links</h3>
@@ -437,20 +450,20 @@
                 <div class="footer-section">
                     <h3>Follow Me</h3>
                     <div class="social-links">
-                        <a href="https://github.com/vishwakarmatushar884-ai" target="_blank">
+                        <a href="https://github.com/vishwakarmatushar884-ai" target="_blank" class="sync-github">
                             <i class="fab fa-github"></i>
                         </a>
-                        <a href="https://www.linkedin.com/in/tushar-vishwakarma-856b43331/" target="_blank">
+                        <a href="https://www.linkedin.com/in/tushar-vishwakarma-856b43331/" target="_blank" class="sync-linkedin">
                             <i class="fab fa-linkedin"></i>
                         </a>
-                        <a href="mailto:vishwakarmatushar884@gmail.com">
+                        <a href="mailto:vishwakarmatushar884@gmail.com" class="sync-email-link">
                             <i class="fas fa-envelope"></i>
                         </a>
                     </div>
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>&copy; 2026 Tushar Vishwakarma. All rights reserved. | Built with <i class="fas fa-heart"></i> using HTML, CSS & JavaScript</p>
+                <p data-edit-key="footer-copyright">&copy; 2026 Tushar Vishwakarma. All rights reserved.</p>
             </div>
         </div>
     </footer>
@@ -460,7 +473,64 @@
         <i class="fas fa-arrow-up"></i>
     </button>
 
+    <!-- ================= EDIT MODE ADMIN UI ================= -->
+    <button class="edit-fab" id="editFab" title="Edit portfolio content" aria-label="Edit portfolio content">
+        <i class="fas fa-pen-to-square"></i>
+    </button>
+
+    <!-- PIN Modal -->
+    <div class="admin-modal-overlay" id="pinModalOverlay">
+        <div class="admin-modal">
+            <h3><i class="fas fa-lock"></i> Enter Edit PIN</h3>
+            <p class="admin-modal-hint">Default PIN: <strong>2026</strong> (change it inside editor.js)</p>
+            <input type="password" id="pinInput" class="admin-input" placeholder="PIN" inputmode="numeric" autocomplete="off">
+            <p class="admin-error" id="pinError"></p>
+            <div class="admin-modal-actions">
+                <button class="btn btn-secondary" id="pinCancelBtn" type="button">Cancel</button>
+                <button class="btn btn-primary" id="pinSubmitBtn" type="button">Unlock</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Mode Toolbar -->
+    <div class="edit-toolbar" id="editToolbar">
+        <span class="edit-toolbar-label"><i class="fas fa-bolt"></i> Edit Mode</span>
+        <button class="toolbar-btn" id="quickEditBtn" type="button"><i class="fas fa-id-badge"></i> Identity &amp; Links</button>
+        <button class="toolbar-btn" id="saveBtn" type="button"><i class="fas fa-floppy-disk"></i> Save</button>
+        <button class="toolbar-btn" id="exportBtn" type="button"><i class="fas fa-download"></i> Export Backup</button>
+        <button class="toolbar-btn" id="importBtn" type="button"><i class="fas fa-upload"></i> Import Backup</button>
+        <input type="file" id="importInput" accept="application/json" hidden>
+        <button class="toolbar-btn danger" id="resetBtn" type="button"><i class="fas fa-rotate-left"></i> Reset All</button>
+        <button class="toolbar-btn" id="exitEditBtn" type="button"><i class="fas fa-xmark"></i> Exit</button>
+    </div>
+
+    <!-- Quick Edit (Identity & Links) Modal -->
+    <div class="admin-modal-overlay" id="quickEditOverlay">
+        <div class="admin-modal admin-modal-wide">
+            <h3><i class="fas fa-id-badge"></i> Identity &amp; Links</h3>
+            <p class="admin-modal-hint">These fields update every place they appear on the site (hero, footer, contact).</p>
+            <div class="admin-form-grid">
+                <label>Full Name<input type="text" id="qeName" class="admin-input"></label>
+                <label>Subtitle (typing text)<input type="text" id="qeSubtitle" class="admin-input"></label>
+                <label>Email<input type="email" id="qeEmail" class="admin-input"></label>
+                <label>Phone<input type="text" id="qePhone" class="admin-input"></label>
+                <label>Location<input type="text" id="qeLocation" class="admin-input"></label>
+                <label>GitHub URL<input type="url" id="qeGithub" class="admin-input"></label>
+                <label>LinkedIn URL<input type="url" id="qeLinkedin" class="admin-input"></label>
+                <label>Resume Link (URL)<input type="url" id="qeResume" class="admin-input" placeholder="https://..."></label>
+            </div>
+            <div class="admin-modal-actions">
+                <button class="btn btn-secondary" id="qeCancelBtn" type="button">Cancel</button>
+                <button class="btn btn-primary" id="qeSaveBtn" type="button">Apply Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="edit-toast" id="editToast"></div>
+
     <!-- Scripts -->
     <script src="script.js"></script>
+    <script src="editor.js"></script>
 </body>
 </html>
