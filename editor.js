@@ -84,12 +84,91 @@
         { name: 'Teal', value: '0,255,178' }
     ];
 
+    // ===================================================
+    // SITE-WIDE THEME & DESIGN  (fonts + color scheme)
+    // Every section reads its colors/fonts from a small set
+    // of CSS variables, so changing these here re-themes the
+    // entire site instantly - no CSS editing required.
+    // ===================================================
+    const FONT_PAIRS = [
+        {
+            id: 'orbitron-rajdhani', label: 'Cyber (Default)',
+            display: "'Orbitron', 'Segoe UI', sans-serif", body: "'Rajdhani', 'Segoe UI', sans-serif",
+            preview: "'Orbitron', sans-serif", googleParams: null
+        },
+        {
+            id: 'poppins-inter', label: 'Modern',
+            display: "'Poppins', 'Segoe UI', sans-serif", body: "'Inter', 'Segoe UI', sans-serif",
+            preview: "'Poppins', sans-serif", googleParams: 'family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600'
+        },
+        {
+            id: 'spacegrotesk-manrope', label: 'Techy',
+            display: "'Space Grotesk', 'Segoe UI', sans-serif", body: "'Manrope', 'Segoe UI', sans-serif",
+            preview: "'Space Grotesk', sans-serif", googleParams: 'family=Space+Grotesk:wght@500;700&family=Manrope:wght@400;500;600;700'
+        },
+        {
+            id: 'montserrat-roboto', label: 'Classic',
+            display: "'Montserrat', 'Segoe UI', sans-serif", body: "'Roboto', 'Segoe UI', sans-serif",
+            preview: "'Montserrat', sans-serif", googleParams: 'family=Montserrat:wght@600;700;800&family=Roboto:wght@400;500'
+        },
+        {
+            id: 'playfair-lato', label: 'Elegant',
+            display: "'Playfair Display', serif", body: "'Lato', 'Segoe UI', sans-serif",
+            preview: "'Playfair Display', serif", googleParams: 'family=Playfair+Display:wght@600;700;800&family=Lato:wght@400;700'
+        }
+    ];
+
+    const COLOR_THEMES = [
+        { id: 'cyan-magenta', label: 'Cyber Cyan (Default)', primary: '#00E5FF', secondary: '#FF006E', accent: '#FFD700' },
+        { id: 'purple-gold', label: 'Royal Purple & Gold', primary: '#BB86FC', secondary: '#FFD700', accent: '#FF6EC7' },
+        { id: 'green-blue', label: 'Matrix Green & Blue', primary: '#00FF9C', secondary: '#0099FF', accent: '#FFD700' },
+        { id: 'orange-red', label: 'Sunset Orange & Red', primary: '#FF8C00', secondary: '#FF2D55', accent: '#FFD700' },
+        { id: 'mono-silver', label: 'Monochrome Silver', primary: '#DCDCE6', secondary: '#8E8EA8', accent: '#FFFFFF' },
+        { id: 'ocean-teal', label: 'Deep Ocean Teal', primary: '#00D9C0', secondary: '#0072FF', accent: '#FFD700' }
+    ];
+
+    const DEFAULT_THEME = { fontId: 'orbitron-rajdhani', paletteId: 'cyan-magenta' };
+    const loadedFontIds = new Set(['orbitron-rajdhani']); // already linked in index.html's <head>
+
+    function hexToRgb(hex) {
+        hex = hex.replace('#', '');
+        if (hex.length === 3) hex = hex.split('').map((c) => c + c).join('');
+        const num = parseInt(hex, 16);
+        return [(num >> 16) & 255, (num >> 8) & 255, num & 255].join(', ');
+    }
+
+    function ensureFontLoaded(font) {
+        if (!font.googleParams || loadedFontIds.has(font.id)) return;
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = 'https://fonts.googleapis.com/css2?' + font.googleParams + '&display=swap';
+        document.head.appendChild(link);
+        loadedFontIds.add(font.id);
+    }
+
+    function applyTheme(theme) {
+        const font = FONT_PAIRS.find((f) => f.id === theme.fontId) || FONT_PAIRS[0];
+        const palette = COLOR_THEMES.find((p) => p.id === theme.paletteId) || COLOR_THEMES[0];
+        ensureFontLoaded(font);
+
+        const root = document.documentElement.style;
+        root.setProperty('--font-display', font.display);
+        root.setProperty('--font-body', font.body);
+        root.setProperty('--primary-color', palette.primary);
+        root.setProperty('--secondary-color', palette.secondary);
+        root.setProperty('--accent-color', palette.accent);
+        root.setProperty('--primary-rgb', hexToRgb(palette.primary));
+        root.setProperty('--secondary-rgb', hexToRgb(palette.secondary));
+        root.setProperty('--accent-rgb', hexToRgb(palette.accent));
+    }
+
     function defaultData() {
         return {
             textFields: {},
             linkFields: {},
             identity: {},
             profileImage: null,
+            theme: { fontId: 'orbitron-rajdhani', paletteId: 'cyan-magenta' },
             customCards: { skill: [], project: [], education: [], internship: [], certification: [] }
         };
     }
@@ -101,6 +180,7 @@
             const parsed = JSON.parse(raw);
             const merged = Object.assign(defaultData(), parsed);
             merged.customCards = Object.assign(defaultData().customCards, parsed.customCards || {});
+            merged.theme = Object.assign(defaultData().theme, parsed.theme || {});
             return merged;
         } catch (e) {
             console.warn('Could not read saved portfolio data:', e);
@@ -119,6 +199,10 @@
     }
 
     let data = loadData();
+
+    // Apply the saved theme (fonts + colors) immediately, before anything
+    // else renders, so there's no flash of the default look.
+    applyTheme(data.theme);
 
     // ===== Apply saved subtitle to the typing effect BEFORE it types =====
     if (data.identity.subtitle && typeof textArray !== 'undefined') {
@@ -345,6 +429,13 @@
     const colorPickerGrid = $('#colorPickerGrid');
     const addItemCancelBtn = $('#addItemCancelBtn');
     const addItemConfirmBtn = $('#addItemConfirmBtn');
+    const themeEditBtn = $('#themeEditBtn');
+    const themeEditOverlay = $('#themeEditOverlay');
+    const themeFontGrid = $('#themeFontGrid');
+    const themeColorGrid = $('#themeColorGrid');
+    const themeCancelBtn = $('#themeCancelBtn');
+    const themeApplyBtn = $('#themeApplyBtn');
+    const themeResetBtn = $('#themeResetBtn');
 
     function showToast(msg) {
         if (!toast) return;
@@ -552,6 +643,88 @@
         };
         reader.readAsDataURL(file);
         imageUploadInput.value = '';
+    });
+
+    // ===================================================
+    // THEME & DESIGN MODAL
+    // ===================================================
+    let pendingFontId = null;
+    let pendingPaletteId = null;
+
+    function populateThemeGrids() {
+        themeFontGrid.innerHTML = '';
+        FONT_PAIRS.forEach((font) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'theme-font-btn';
+            if (font.id === data.theme.fontId) btn.classList.add('selected');
+            btn.dataset.fontId = font.id;
+            btn.innerHTML =
+                '<span class="font-preview" style="font-family:' + font.preview + ';">Aa</span>' +
+                '<span class="font-label">' + font.label + '</span>';
+            themeFontGrid.appendChild(btn);
+        });
+
+        themeColorGrid.innerHTML = '';
+        COLOR_THEMES.forEach((palette) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'theme-color-btn';
+            if (palette.id === data.theme.paletteId) btn.classList.add('selected');
+            btn.dataset.paletteId = palette.id;
+            btn.innerHTML =
+                '<span class="swatch" style="background: linear-gradient(135deg, ' + palette.primary + ', ' + palette.secondary + ');"></span>' +
+                '<span>' + palette.label + '</span>';
+            themeColorGrid.appendChild(btn);
+        });
+
+        pendingFontId = data.theme.fontId;
+        pendingPaletteId = data.theme.paletteId;
+    }
+
+    themeEditBtn?.addEventListener('click', () => {
+        populateThemeGrids();
+        themeEditOverlay?.classList.add('active');
+    });
+
+    themeFontGrid?.addEventListener('click', (e) => {
+        const btn = e.target.closest('.theme-font-btn');
+        if (!btn) return;
+        themeFontGrid.querySelectorAll('.theme-font-btn').forEach((b) => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        pendingFontId = btn.dataset.fontId;
+    });
+
+    themeColorGrid?.addEventListener('click', (e) => {
+        const btn = e.target.closest('.theme-color-btn');
+        if (!btn) return;
+        themeColorGrid.querySelectorAll('.theme-color-btn').forEach((b) => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        pendingPaletteId = btn.dataset.paletteId;
+    });
+
+    themeCancelBtn?.addEventListener('click', () => themeEditOverlay?.classList.remove('active'));
+    themeEditOverlay?.addEventListener('click', (e) => {
+        if (e.target === themeEditOverlay) themeEditOverlay.classList.remove('active');
+    });
+
+    themeApplyBtn?.addEventListener('click', () => {
+        data.theme = {
+            fontId: pendingFontId || data.theme.fontId,
+            paletteId: pendingPaletteId || data.theme.paletteId
+        };
+        applyTheme(data.theme);
+        saveData(data);
+        themeEditOverlay?.classList.remove('active');
+        showToast('Theme updated — saved to this browser');
+    });
+
+    themeResetBtn?.addEventListener('click', () => {
+        data.theme = Object.assign({}, DEFAULT_THEME);
+        applyTheme(data.theme);
+        saveData(data);
+        populateThemeGrids();
+        showToast('Default theme restored');
     });
 
     // ===================================================

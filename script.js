@@ -138,7 +138,6 @@ scrollTopBtn.addEventListener('click', () => {
 
 // ===== Project Filtering =====
 const filterButtons = document.querySelectorAll('.filter-btn');
-const projectCards = document.querySelectorAll('.project-card');
 
 filterButtons.forEach(button => {
     button.addEventListener('click', () => {
@@ -148,10 +147,13 @@ filterButtons.forEach(button => {
         button.classList.add('active');
         
         const filterValue = button.getAttribute('data-filter');
-        
+
+        // Query fresh each time so projects added later (via Edit Mode) are included
+        const projectCards = document.querySelectorAll('.project-card');
+
         // Filter projects
         projectCards.forEach(card => {
-            if (filterValue === 'all' || card.getAttribute('data-tags').includes(filterValue)) {
+            if (filterValue === 'all' || (card.getAttribute('data-tags') || '').includes(filterValue)) {
                 card.classList.remove('hidden');
                 // Trigger animation
                 card.style.animation = 'none';
@@ -197,7 +199,7 @@ if (contactForm) {
             return;
         }
 
-        if (WEB3FORMS_ACCESS_KEY === '0f307034-505f-42b9-87f0-1d9d8e479c2f') {
+        if (WEB3FORMS_ACCESS_KEY === 'PASTE_YOUR_ACCESS_KEY_HERE') {
             alert('The contact form needs a free Web3Forms access key before it can send emails. See the comment at the top of script.js for the 1-minute setup.');
             return;
         }

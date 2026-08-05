@@ -113,10 +113,10 @@
                     <i class="fas fa-envelope"></i>
                 </a>
             </div>
-        </div>
-        <div class="scroll-indicator">
-            <span>Scroll to explore</span>
-            <i class="fas fa-arrow-down"></i>
+            <div class="scroll-indicator">
+                <span>Scroll to explore</span>
+                <i class="fas fa-arrow-down"></i>
+            </div>
         </div>
     </section>
 
@@ -584,6 +584,7 @@
     <div class="edit-toolbar" id="editToolbar">
         <span class="edit-toolbar-label"><i class="fas fa-bolt"></i> Edit Mode</span>
         <button class="toolbar-btn" id="quickEditBtn" type="button"><i class="fas fa-id-badge"></i> Identity &amp; Links</button>
+        <button class="toolbar-btn" id="themeEditBtn" type="button"><i class="fas fa-palette"></i> Theme &amp; Design</button>
         <button class="toolbar-btn" id="saveBtn" type="button"><i class="fas fa-floppy-disk"></i> Save</button>
         <button class="toolbar-btn" id="exportBtn" type="button"><i class="fas fa-download"></i> Export Backup</button>
         <button class="toolbar-btn" id="importBtn" type="button"><i class="fas fa-upload"></i> Import Backup</button>
@@ -610,6 +611,32 @@
             <div class="admin-modal-actions">
                 <button class="btn btn-secondary" id="qeCancelBtn" type="button">Cancel</button>
                 <button class="btn btn-primary" id="qeSaveBtn" type="button">Apply Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Theme & Design Modal -->
+    <div class="admin-modal-overlay" id="themeEditOverlay">
+        <div class="admin-modal admin-modal-wide">
+            <h3><i class="fas fa-palette"></i> Theme &amp; Design</h3>
+            <p class="admin-modal-hint">Change your site's fonts and color scheme instantly — no code needed. This updates every section at once.</p>
+
+            <div class="picker-section">
+                <label class="picker-label">Font Pairing</label>
+                <div class="theme-font-grid" id="themeFontGrid"></div>
+            </div>
+
+            <div class="picker-section">
+                <label class="picker-label">Color Theme</label>
+                <div class="theme-color-grid" id="themeColorGrid"></div>
+            </div>
+
+            <div class="admin-modal-actions" style="justify-content: space-between;">
+                <button class="btn btn-secondary" id="themeResetBtn" type="button">Restore Default Theme</button>
+                <div style="display:flex; gap:0.75rem;">
+                    <button class="btn btn-secondary" id="themeCancelBtn" type="button">Cancel</button>
+                    <button class="btn btn-primary" id="themeApplyBtn" type="button">Apply Theme</button>
+                </div>
             </div>
         </div>
     </div>
