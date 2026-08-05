@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://vishwakarmatushar884-ai.github.io/My_Portfolio/sitemap.xml
+Sitemap: https://tushar-portfolio8528.netlify.app/sitemap.xml
