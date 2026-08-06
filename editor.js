@@ -409,9 +409,11 @@
     //   1. You visit the site with ?owner=1 added to the URL, e.g.
     //      https://your-site.com/?owner=1  (then it stays visible for
     //      the rest of this browser tab's session), or
-    //   2. You type the secret word below anywhere on the page (not
-    //      inside a text field) - change OWNER_SECRET_WORD to whatever
-    //      you like.
+    //   2. On desktop: you type the secret word below anywhere on the
+    //      page (not inside a text field) - change OWNER_SECRET_WORD
+    //      to whatever you like, or
+    //   3. On mobile (no keyboard needed): tap the footer's copyright
+    //      line 5 times within 3 seconds.
     // This is a convenience/privacy measure, not real security - anyone
     // who reads the page's source could find this too - the PIN prompt
     // is still what actually protects editing.
@@ -444,6 +446,25 @@
                 revealOwnerAccess();
                 showToastSafe('Edit access unlocked');
             }
+        }
+    });
+
+    // Mobile-friendly alternative: no keyboard needed. Tap the footer's
+    // copyright line 5 times within 3 seconds to reveal the edit button.
+    let footerTapCount = 0;
+    let footerTapTimer = null;
+    const footerTapTarget = document.querySelector('[data-edit-key="footer-copyright"]');
+
+    footerTapTarget?.addEventListener('click', () => {
+        footerTapCount += 1;
+        clearTimeout(footerTapTimer);
+        footerTapTimer = setTimeout(() => { footerTapCount = 0; }, 3000);
+
+        if (footerTapCount >= 5) {
+            footerTapCount = 0;
+            clearTimeout(footerTapTimer);
+            revealOwnerAccess();
+            showToastSafe('Edit access unlocked');
         }
     });
 
