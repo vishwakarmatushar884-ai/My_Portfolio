@@ -92,7 +92,12 @@
     // ===================================================
     const FONT_PAIRS = [
         {
-            id: 'orbitron-rajdhani', label: 'Cyber (Default)',
+            id: 'spacegrotesk-manrope', label: 'Techy (Default)',
+            display: "'Space Grotesk', 'Segoe UI', sans-serif", body: "'Manrope', 'Segoe UI', sans-serif",
+            preview: "'Space Grotesk', sans-serif", googleParams: null
+        },
+        {
+            id: 'orbitron-rajdhani', label: 'Cyber',
             display: "'Orbitron', 'Segoe UI', sans-serif", body: "'Rajdhani', 'Segoe UI', sans-serif",
             preview: "'Orbitron', sans-serif", googleParams: null
         },
@@ -100,11 +105,6 @@
             id: 'poppins-inter', label: 'Modern',
             display: "'Poppins', 'Segoe UI', sans-serif", body: "'Inter', 'Segoe UI', sans-serif",
             preview: "'Poppins', sans-serif", googleParams: 'family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600'
-        },
-        {
-            id: 'spacegrotesk-manrope', label: 'Techy',
-            display: "'Space Grotesk', 'Segoe UI', sans-serif", body: "'Manrope', 'Segoe UI', sans-serif",
-            preview: "'Space Grotesk', sans-serif", googleParams: 'family=Space+Grotesk:wght@500;700&family=Manrope:wght@400;500;600;700'
         },
         {
             id: 'montserrat-roboto', label: 'Classic',
@@ -118,17 +118,18 @@
         }
     ];
 
+    // Muted, matte tones - techie without being neon/gaming-bright.
     const COLOR_THEMES = [
-        { id: 'cyan-magenta', label: 'Cyber Cyan (Default)', primary: '#00E5FF', secondary: '#FF006E', accent: '#FFD700' },
-        { id: 'purple-gold', label: 'Royal Purple & Gold', primary: '#BB86FC', secondary: '#FFD700', accent: '#FF6EC7' },
-        { id: 'green-blue', label: 'Matrix Green & Blue', primary: '#00FF9C', secondary: '#0099FF', accent: '#FFD700' },
-        { id: 'orange-red', label: 'Sunset Orange & Red', primary: '#FF8C00', secondary: '#FF2D55', accent: '#FFD700' },
-        { id: 'mono-silver', label: 'Monochrome Silver', primary: '#DCDCE6', secondary: '#8E8EA8', accent: '#FFFFFF' },
-        { id: 'ocean-teal', label: 'Deep Ocean Teal', primary: '#00D9C0', secondary: '#0072FF', accent: '#FFD700' }
+        { id: 'professional-blue', label: 'Professional Blue (Default)', primary: '#4DA8DA', secondary: '#8177C9', accent: '#D9A441' },
+        { id: 'muted-purple', label: 'Slate Purple', primary: '#9B87C4', secondary: '#C9A441', accent: '#C98FC9' },
+        { id: 'muted-green', label: 'Muted Teal & Blue', primary: '#5FBF9B', secondary: '#4A90C2', accent: '#C9A441' },
+        { id: 'muted-terracotta', label: 'Terracotta & Rust', primary: '#C98A52', secondary: '#C25B6B', accent: '#C9A441' },
+        { id: 'mono-silver', label: 'Monochrome Silver', primary: '#C7C7D1', secondary: '#7D7D94', accent: '#E8E8EC' },
+        { id: 'deep-teal', label: 'Deep Ocean Teal', primary: '#4FA89B', secondary: '#4A6FA5', accent: '#C9A441' }
     ];
 
-    const DEFAULT_THEME = { fontId: 'orbitron-rajdhani', paletteId: 'cyan-magenta' };
-    const loadedFontIds = new Set(['orbitron-rajdhani']); // already linked in index.html's <head>
+    const DEFAULT_THEME = { fontId: 'spacegrotesk-manrope', paletteId: 'professional-blue' };
+    const loadedFontIds = new Set(['spacegrotesk-manrope', 'orbitron-rajdhani']); // both already linked in index.html's <head>
 
     function hexToRgb(hex) {
         hex = hex.replace('#', '');
@@ -398,6 +399,64 @@
     applyLinkFields();
     applyIdentity();
     applyProfileImage();
+
+    // ===================================================
+    // OWNER ACCESS  (keeps the edit button hidden from visitors)
+    // -----------------------------------------------------------
+    // The pencil button that opens Edit Mode is hidden by default via
+    // CSS, so regular visitors never see it. It only appears once one
+    // of these happens:
+    //   1. You visit the site with ?owner=1 added to the URL, e.g.
+    //      https://your-site.com/?owner=1  (then it stays visible for
+    //      the rest of this browser tab's session), or
+    //   2. You type the secret word below anywhere on the page (not
+    //      inside a text field) - change OWNER_SECRET_WORD to whatever
+    //      you like.
+    // This is a convenience/privacy measure, not real security - anyone
+    // who reads the page's source could find this too - the PIN prompt
+    // is still what actually protects editing.
+    // ===================================================
+    const OWNER_SECRET_WORD = 'editme';
+    const OWNER_SESSION_KEY = 'tvPortfolioOwnerAccess';
+    let ownerKeyBuffer = '';
+
+    function revealOwnerAccess() {
+        document.body.classList.add('owner-access');
+        try { sessionStorage.setItem(OWNER_SESSION_KEY, 'true'); } catch (e) { /* ignore */ }
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    let alreadyOwner = false;
+    try { alreadyOwner = sessionStorage.getItem(OWNER_SESSION_KEY) === 'true'; } catch (e) { /* ignore */ }
+
+    if (urlParams.get('owner') === '1' || alreadyOwner) {
+        revealOwnerAccess();
+    }
+
+    document.addEventListener('keydown', (e) => {
+        const target = e.target;
+        const typingInField = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+        if (typingInField) return;
+
+        if (e.key.length === 1) {
+            ownerKeyBuffer = (ownerKeyBuffer + e.key).slice(-OWNER_SECRET_WORD.length);
+            if (ownerKeyBuffer.toLowerCase() === OWNER_SECRET_WORD) {
+                revealOwnerAccess();
+                showToastSafe('Edit access unlocked');
+            }
+        }
+    });
+
+    // showToast is defined further below; this stub lets the keydown
+    // listener above call it safely even though it fires before that
+    // point in the file during page load.
+    function showToastSafe(msg) {
+        const el = document.getElementById('editToast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        setTimeout(() => el.classList.remove('show'), 2200);
+    }
 
     // ===================================================
     // EDIT MODE STATE
@@ -892,13 +951,4 @@
         }
     });
 
-    // ===================================================
-    // Ambient cursor glow (desktop only, follows pointer)
-    // ===================================================
-    const cursorGlow = $('#cursorGlow');
-    if (cursorGlow && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-        window.addEventListener('mousemove', (e) => {
-            cursorGlow.style.transform = 'translate(' + e.clientX + 'px, ' + e.clientY + 'px) translate(-50%, -50%)';
-        });
-    }
 })();

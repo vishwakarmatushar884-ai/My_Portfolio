@@ -5,13 +5,13 @@
 
 /* ===== Root Variables & Color Palette ===== */
 :root {
-    /* Color Variables - Modern Trendy Theme */
-    --primary-color: #00E5FF;      /* Vibrant Cyan - Changed from Gold */
-    --secondary-color: #FF006E;    /* Hot Pink/Magenta */
-    --accent-color: #FFD700;       /* Gold - Swapped with primary */
-    --primary-rgb: 0, 229, 255;    /* Same as --primary-color, as R,G,B numbers (for rgba() uses) */
-    --secondary-rgb: 255, 0, 110;  /* Same as --secondary-color, as R,G,B numbers */
-    --accent-rgb: 255, 215, 0;     /* Same as --accent-color, as R,G,B numbers */
+    /* Color Variables - Professional Tech Theme */
+    --primary-color: #4DA8DA;      /* Muted Steel Blue */
+    --secondary-color: #8177C9;    /* Muted Indigo */
+    --accent-color: #D9A441;       /* Muted Gold/Bronze */
+    --primary-rgb: 77, 168, 218;
+    --secondary-rgb: 129, 119, 201;
+    --accent-rgb: 217, 164, 65;
     --dark-bg: #0a0e27;            /* Dark Background */
     --dark-secondary: #1a1f3a;     /* Dark Secondary */
     --light-text: #ffffff;         /* Light Text */
@@ -1701,12 +1701,8 @@ body {
    =========================================================== */
 
 :root {
-    --font-display: 'Orbitron', 'Segoe UI', sans-serif;
-    --font-body: 'Rajdhani', 'Segoe UI', sans-serif;
-    --neon-line: rgba(var(--primary-rgb), 0.55);
-    --holo-1: var(--primary-color);
-    --holo-2: var(--secondary-color);
-    --holo-3: var(--accent-color);
+    --font-display: 'Space Grotesk', 'Segoe UI', sans-serif;
+    --font-body: 'Manrope', 'Segoe UI', sans-serif;
 }
 
 body {
@@ -1728,173 +1724,43 @@ body {
 
 .hero-title { letter-spacing: 1px; }
 
-/* ===== Animated AI Grid Backdrop ===== */
-.ai-grid {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    background-image:
-        linear-gradient(rgba(var(--primary-rgb), 0.06) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(var(--primary-rgb), 0.06) 1px, transparent 1px);
-    background-size: 42px 42px;
-    -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 20%, #000 40%, transparent 90%);
-    mask-image: radial-gradient(ellipse 80% 60% at 50% 20%, #000 40%, transparent 90%);
-    animation: gridDrift 18s linear infinite;
-    opacity: 0.7;
+/* ===== Subtle Section Title Accent (static, no animation) ===== */
+.section-title {
+    text-shadow: 0 0 14px rgba(var(--primary-rgb), 0.18);
 }
 
-@keyframes gridDrift {
-    0% { background-position: 0 0, 0 0; }
-    100% { background-position: 42px 42px, 42px 42px; }
+/* ===== Buttons: Clean Static Accent (no animation) ===== */
+.btn-primary {
+    box-shadow: 0 0 0 1px rgba(var(--primary-rgb), 0.35), 0 6px 16px rgba(var(--primary-rgb), 0.1);
 }
 
-/* ===== Cursor Glow (follows pointer, desktop only) ===== */
-.cursor-glow {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 420px;
-    height: 420px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(var(--primary-rgb), 0.10) 0%, rgba(var(--secondary-rgb), 0.05) 40%, transparent 70%);
-    transform: translate(-50%, -50%);
-    pointer-events: none;
-    z-index: 1;
-    transition: opacity 0.3s ease;
-    will-change: transform;
+.btn-secondary:hover {
+    box-shadow: 0 0 14px rgba(var(--primary-rgb), 0.3);
 }
 
-@media (max-width: 768px) {
-    .cursor-glow { display: none; }
-}
-
-/* ===== Scan Line (subtle sci-fi sweep) ===== */
-.scan-line {
-    position: fixed;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 2px;
-    background: linear-gradient(90deg, transparent, var(--neon-line), transparent);
-    z-index: 2;
-    pointer-events: none;
-    opacity: 0.6;
-    animation: scanSweep 6s linear infinite;
-}
-
-@keyframes scanSweep {
-    0% { top: 0%; opacity: 0; }
-    5% { opacity: 0.6; }
-    95% { opacity: 0.6; }
-    100% { top: 100%; opacity: 0; }
-}
-
-/* ===== Glitch Hover on Name ===== */
-.glitch-text {
-    position: relative;
-    display: inline-block;
-}
-
-.glitch-text:hover::before,
-.glitch-text:hover::after {
-    content: attr(data-text);
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    background: var(--dark-bg);
-    -webkit-background-clip: text;
-    background-clip: text;
-    overflow: hidden;
-}
-
-.glitch-text:hover::before {
-    color: var(--primary-color);
-    -webkit-text-fill-color: var(--primary-color);
-    clip-path: inset(0 0 55% 0);
-    animation: glitchShift 0.5s infinite linear alternate-reverse;
-}
-
-.glitch-text:hover::after {
-    color: var(--secondary-color);
-    -webkit-text-fill-color: var(--secondary-color);
-    clip-path: inset(55% 0 0 0);
-    animation: glitchShift 0.4s infinite linear alternate-reverse;
-}
-
-@keyframes glitchShift {
-    0% { transform: translate(0, 0); }
-    20% { transform: translate(-2px, 1px); }
-    40% { transform: translate(2px, -1px); }
-    60% { transform: translate(-1px, -1px); }
-    80% { transform: translate(1px, 1px); }
-    100% { transform: translate(0, 0); }
-}
-
-/* ===== Holographic Animated Borders for Cards ===== */
+/* ===== Card Hover Accent (static border, no shifting animation) ===== */
 .skill-category,
 .project-card,
 .cert-card,
 .education-card,
 .internship-card {
     position: relative;
-    isolation: isolate;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
-.skill-category::after,
-.project-card::after,
-.cert-card::after,
-.education-card::after,
-.internship-card::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1px;
-    background: linear-gradient(120deg, var(--holo-1), var(--holo-3), var(--holo-2), var(--holo-1));
-    background-size: 300% 300%;
-    -webkit-: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    opacity: 0;
-    transition: opacity 0.4s ease;
-    animation: holoShift 6s linear infinite;
-    pointer-events: none;
-    z-index: -1;
-}
-
-.skill-category:hover::after,
-.project-card:hover::after,
-.cert-card:hover::after,
-.education-card:hover::after,
-.internship-card:hover::after {
-    opacity: 1;
-}
-
-@keyframes holoShift {
-    0% { background-position: 0% 50%; }
-    100% { background-position: 300% 50%; }
+.skill-category:hover,
+.project-card:hover,
+.cert-card:hover,
+.education-card:hover,
+.internship-card:hover {
+    border-color: rgba(var(--primary-rgb), 0.4);
+    box-shadow: 0 8px 24px rgba(var(--primary-rgb), 0.12);
 }
 
 .cert-card,
 .education-card,
 .internship-card {
     border-radius: var(--radius-large);
-}
-
-/* ===== AI-styled Section Eyebrow Accent ===== */
-.section-title {
-    text-shadow: 0 0 18px rgba(var(--primary-rgb), 0.25);
-}
-
-/* ===== Buttons: Futuristic Sheen ===== */
-.btn-primary {
-    box-shadow: 0 0 0 1px rgba(var(--primary-rgb), 0.4), 0 8px 20px rgba(var(--primary-rgb), 0.15);
-}
-
-.btn-secondary:hover {
-    box-shadow: 0 0 20px rgba(var(--primary-rgb), 0.5);
 }
 
 /* ===========================================================
@@ -1929,8 +1795,14 @@ body.edit-mode #proj-3-github {
     cursor: pointer;
 }
 
-/* Floating Action Button to enter Edit Mode */
+/* Floating Action Button to enter Edit Mode.
+   Hidden from regular visitors by default - only appears once the site
+   owner reveals it (see the OWNER ACCESS section in editor.js: visit the
+   site with ?owner=1 in the URL once, or type the secret word anywhere
+   on the page). This isn't real security, just keeps it out of sight for
+   everyone else browsing the portfolio. */
 .edit-fab {
+    display: none;
     position: fixed;
     bottom: 30px;
     left: 30px;
@@ -1941,13 +1813,16 @@ body.edit-mode #proj-3-github {
     background: var(--gradient-primary);
     color: var(--dark-bg);
     font-size: 1.2rem;
-    display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     z-index: 1000;
     box-shadow: var(--shadow-medium);
     transition: var(--transition-fast);
+}
+
+body.owner-access .edit-fab {
+    display: flex;
 }
 
 .edit-fab:hover {
